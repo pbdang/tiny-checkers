@@ -101,7 +101,7 @@ def ch(pos,legal):
  if not mv:return legal[0]
  if len(mv)==1:return"".join(N[s]for s in mv[0][0])
  pc=(bm|bk|wm|wk).bit_count()
- bg=min((25000,10000,4500,2200)[(pc>=7)+(pc>=13)+(pc>=20)],max(1000,(3500000-sp)//250))
+ bg=min((75000,30000,13500,6600)[(pc>=7)+(pc>=13)+(pc>=20)],max(3000,(13000000-sp)//200))
  nd=0;bs=mv[0]
  try:
   for dp in range(1,40):
