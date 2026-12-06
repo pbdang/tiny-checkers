@@ -55,7 +55,7 @@ def gen(bm,bk,wm,wk,sd):
  return mv
 def ev(bm,bk,wm,wk):
  s=0;oc=bm|bk|wm|wk;mo=0
- for bb,tb,v,sg,ds in((bm,PM,100,1,(2,3)),(bk,PK,175,1,range(4)),(wm,PMW,100,-1,(0,1)),(wk,PKW,175,-1,range(4))):
+ for bb,tb,v,sg,ds in((bm,PM,100,1,(2,3)),(bk,PK,170,1,range(4)),(wm,PMW,100,-1,(0,1)),(wk,PKW,170,-1,range(4))):
   for i in bt(bb):
    s+=sg*(v+tb[i])
    for d in ds:
