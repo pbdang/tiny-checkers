@@ -1,22 +1,17 @@
 import json,os,urllib.request
-E=os.environ["MAKEFUN_ENV_URL"];M=10**5
-N=[chr(97+((i%4)*2+i//4%2))+str(i//4+1) for i in range(32)]
+E=os.getenv("MAKEFUN_ENV_URL");M=10**5
+N=[chr(97+((i%4)*2+i//4%2))+str(i//4+1)for i in range(32)]
 def ix(r,f):return r*4+(f-r%2)//2
-def ok8(r,f):return 0<=r<8 and 0<=f<8
-S=[];J=[]
-for i in range(32):
- r=i//4;f=(i%4)*2+r%2;s=[];j=[]
- for dr,df in((-1,-1),(-1,1),(1,-1),(1,1)):
-  s.append(ix(r+dr,f+df)if ok8(r+dr,f+df)else-1)
-  j.append((ix(r+dr,f+df),ix(r+2*dr,f+2*df))if ok8(r+2*dr,f+2*df)else None)
- S.append(s);J.append(j)
-A=[0,3,6,10,15,22,34,0];FC=[-2,0,4,7,7,4,0,-2];KC=[0,2,4,6,6,4,2,0];PM=[];PK=[]
+S=[]
 for i in range(32):
  r=i//4;f=(i%4)*2+r%2
- PM.append(A[r]+FC[f]+[6,2,0,0,0,0,0,0][r])
- PK.append(KC[f]+KC[r])
-PMW=[PM[ix(7-i//4,7-((i%4)*2+i//4%2))]for i in range(32)]
-PKW=[PK[ix(7-i//4,7-((i%4)*2+i//4%2))]for i in range(32)]
+ S.append([ix(r+dr,f+df)if 0<=r+dr<8 and 0<=f+df<8 else-1 for dr,df in((-1,-1),(-1,1),(1,-1),(1,1))])
+J=[[(s,S[s][d])if s>=0 and S[s][d]>=0 else None for d,s in enumerate(r)]for r in S]
+A=[0,3,6,10,15,22,34,0];FC=[-2,0,4,7,7,4,0,-2];KC=[0,2,4,6,6,4,2,0];PM=[];PK=[]
+for i in range(32):
+ r,c=divmod(i,4);f=c*2+r%2
+ PM.append(A[r]+FC[f]+[6,2,0,0,0,0,0,0][r]);PK.append(KC[f]+KC[r])
+PMW=PM[::-1];PKW=PK[::-1]
 def bt(x):
  while x:
   b=x&-x;yield b.bit_length()-1;x^=b
@@ -39,8 +34,7 @@ def gen(bm,bk,wm,wk,sd):
     else:nek^=1<<mid
     np=path+(ld,)
     if not k and ld//4==far:
-     nm^=1<<ld;nk|=1<<ld
-     cp.append((np,nb(nm,nk,nem,nek),cv+v,True))
+     nm^=1<<ld;nk|=1<<ld;cp.append((np,nb(nm,nk,nem,nek),cv+v,True))
     else:dfs(nm,nk,nem,nek,ld,k,np,cv+v)
   if len(cp)==n0 and cv:cp.append((path,nb(cm,ck,cem,cek),cv,False))
  for bb,k in((mn,0),(kg,1)):
@@ -68,7 +62,7 @@ def ev(bm,bk,wm,wk):
     t=S[i][d]
     if t>=0 and not oc>>t&1:mo+=sg
  return s+mo*2
-TT={};nd=0;bg=0
+TT={};nd=0;bg=0;sp=0
 def ok(m,t):return(0 if m[0]==t else 1,-m[2],0 if m[3]else 1)
 def sr(bm,bk,wm,wk,sd,nc,dp,al,be,pl):
  global nd;nd+=1
@@ -76,34 +70,38 @@ def sr(bm,bk,wm,wk,sd,nc,dp,al,be,pl):
  if nc>=40:return 0
  mv=gen(bm,bk,wm,wk,sd)
  if not mv:return-M+pl
- if dp<=0 and mv[0][2]==0:
-  v=ev(bm,bk,wm,wk);return v if sd==0 else-v
+ if dp<=0:
+  if mv[0][2]==0 or pl>40:
+   v=ev(bm,bk,wm,wk);return v if sd==0 else-v
  ky=(bm,bk,wm,wk,sd,nc);tm=None;en=TT.get(ky)
  if en and dp>0:
   ed,vl,tm=en
   if ed>=dp:return vl
  mv.sort(key=lambda m:ok(m,tm))
  bs=-M-1;bmv=mv[0][0];a0=al
- for p,nb,cv,cr in mv:
-  v=-sr(nb[0],nb[1],nb[2],nb[3],sd^1,0 if cv else nc+1,dp-1,-be,-al,pl+1)
+ for i,(p,nb,cv,cr)in enumerate(mv):
+  nn=0 if cv else nc+1
+  if i==0:v=-sr(nb[0],nb[1],nb[2],nb[3],sd^1,nn,dp-1,-be,-al,pl+1)
+  else:
+   v=-sr(nb[0],nb[1],nb[2],nb[3],sd^1,nn,dp-1,-al-1,-al,pl+1)
+   if al<v<be:v=-sr(nb[0],nb[1],nb[2],nb[3],sd^1,nn,dp-1,-be,-al,pl+1)
   if v>bs:bs=v;bmv=p
   if v>al:al=v
   if al>=be:break
  if dp>0 and a0<bs<be:TT[ky]=(dp,bs,bmv)
  return bs
 def ch(pos,legal):
- global nd,bg
- pt=pos.split();bb=[0,0,0,0];mp={"b":0,"B":1,"w":2,"W":3}
+ global nd,bg,sp
+ pt=pos.split();bb=[0,0,0,0]
  for i,c in enumerate(pt[0]):
-  if c in mp:bb[mp[c]]|=1<<i
- bm,bk,wm,wk=bb
- sd=0 if pt[1]=="b"else 1;nc=int(pt[2])
+  j="bBwW".find(c)
+  if j>=0:bb[j]|=1<<i
+ bm,bk,wm,wk=bb;sd=0 if pt[1]=="b"else 1;nc=int(pt[2])
  mv=[m for m in gen(bm,bk,wm,wk,sd)if"".join(N[s]for s in m[0])in set(legal)]
  if not mv:return legal[0]
  if len(mv)==1:return"".join(N[s]for s in mv[0][0])
  pc=(bm|bk|wm|wk).bit_count()
- bg=(60000,28000,14000,8000)[(pc>=7)+(pc>=13)+(pc>=20)]
- if len(TT)>300000:TT.clear()
+ bg=min((25000,10000,4500,2200)[(pc>=7)+(pc>=13)+(pc>=20)],max(1000,(3500000-sp)//250))
  nd=0;bs=mv[0]
  try:
   for dp in range(1,40):
@@ -114,9 +112,10 @@ def ch(pos,legal):
     if cur is None or v>al:al=v;cur=m
    bs=cur
  except ArithmeticError:pass
+ sp+=nd
  return"".join(N[s]for s in bs[0])
 def post(p,b):
- q=urllib.request.Request(E+p,data=json.dumps(b).encode(),headers={"content-type":"application/json"})
+ q=urllib.request.Request(E+p,data=json.dumps(b).encode())
  with urllib.request.urlopen(q)as r:return json.load(r)
 while True:
  g=post("/game",{})
